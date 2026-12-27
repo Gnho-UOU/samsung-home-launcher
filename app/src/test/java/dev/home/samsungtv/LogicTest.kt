@@ -32,6 +32,18 @@ class LogicTest {
         assertEquals(listOf(Sky.CLEAR, Sky.PARTLY, Sky.CLOUDY, Sky.RAIN, Sky.SNOW, Sky.THUNDER), listOf(0, 2, 3, 63, 75, 95).map(::skyOf))
     }
 
+    @Test fun screenSaverFollowsSunAndWeather() {
+        fun at(h: Int, m: Int, sky: Sky?) = sceneFor(h * 60 + m, 466, 1040, sky) // sunrise 7:46, sunset 17:20
+        assertEquals(listOf("night", "dawn", "day", "dusk", "night"), listOf(at(2, 18, null), at(7, 52, Sky.CLEAR), at(13, 30, Sky.PARTLY), at(17, 24, null), at(22, 0, null)))
+        assertEquals(listOf("snow", "snown", "rain", "cloudn"), listOf(at(9, 7, Sky.SNOW), at(22, 0, Sky.SNOW), at(12, 0, Sky.THUNDER), at(3, 0, Sky.FOG)))
+    }
+
+    @Test fun moon() {
+        fun age(iso: String) = moonAge(java.time.Instant.parse(iso).toEpochMilli())
+        assertEquals(.5, age("2024-01-25T17:54:00Z"), .02) // full moon
+        assertEquals(.0, (age("2024-04-08T18:21:00Z") + .5).mod(1.0) - .5, .02) // new moon: a solar eclipse
+    }
+
     @Test fun knownAppsComeFirstThenByName() {
         val order = appOrder<String>(listOf("yt", "nf"), { it }, { it })
         assertEquals(listOf("yt", "nf", "alpha", "Beta"), listOf("Beta", "nf", "alpha", "yt").sortedWith(order))

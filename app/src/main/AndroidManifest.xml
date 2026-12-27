@@ -24,6 +24,7 @@
         android:theme="@style/Home">
         <activity
             android:name=".MainActivity"
+            android:process=":home"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize|uiMode"
             android:exported="true"
             android:launchMode="singleTask"
@@ -36,5 +37,16 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- The screen saver ends its process when it closes. Android 11 runs it only in the main one, so the home screen has its own. -->
+        <service
+            android:name=".LakeDream"
+            android:exported="true"
+            android:label="호수"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

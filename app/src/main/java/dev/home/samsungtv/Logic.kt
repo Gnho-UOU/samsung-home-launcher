@@ -1,6 +1,11 @@
 package dev.home.samsungtv
 
 import kotlin.random.Random
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("M월 d일 EEEE", Locale.KOREAN)
+val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm")
 
 // Pure logic only: no Android imports, so the JVM tests can run it.
 
@@ -46,6 +51,28 @@ fun skyOf(code: Int) = when (code) {
     in 95..99 -> Sky.THUNDER
     else -> Sky.CLOUDY
 }
+
+/**
+ * The picture of the screen saver at this [minute] of the day, for sunrise [rise] and sunset [set] in minutes.
+ * Grey weather has its own pictures; the ones for the dark end in n.
+ */
+fun sceneFor(minute: Int, rise: Int, set: Int, sky: Sky?): String {
+    val dark = if (minute in rise - 20..set + 20) "" else "n"
+    return when (sky) {
+        Sky.CLOUDY, Sky.FOG -> "cloud$dark"
+        Sky.DRIZZLE, Sky.RAIN, Sky.THUNDER -> "rain$dark"
+        Sky.SNOW -> "snow$dark"
+        else -> when (minute) {
+            in rise - 40..rise + 60 -> "dawn"
+            in rise + 61..set - 61 -> "day"
+            in set - 60..set + 40 -> "dusk"
+            else -> "night"
+        }
+    }
+}
+
+/** 0 at new moon, .5 at full moon. Counted from the new moon of 2000-01-06 18:14 UTC; good to about half a day. */
+fun moonAge(millis: Long) = ((millis - 947_182_440_000L) / 86_400_000.0 / 29.530588853).mod(1.0)
 
 /** Known apps first, in the order of [known]; the others follow by name. */
 fun <T> appOrder(known: List<String>, id: (T) -> String, name: (T) -> String): Comparator<T> =

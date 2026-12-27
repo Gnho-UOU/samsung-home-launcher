@@ -8,14 +8,14 @@
 
 ![버전: 1.0](docs/images/badges/version.svg)
 ![플랫폼: Android TV 11](docs/images/badges/platform.svg)
-![테스트: 6 passed](docs/images/badges/tests.svg)
+![테스트: 8 passed](docs/images/badges/tests.svg)
 ![저장소: public](docs/images/badges/repository.svg)
 
 ![Kotlin: 2.1](docs/images/badges/kotlin.svg)
 ![Android View: Android View](docs/images/badges/ui.svg)
 ![Gradle: 8.14](docs/images/badges/gradle.svg)
 ![라이브러리: 0](docs/images/badges/libraries.svg)
-![APK: 6.8MB](docs/images/badges/apk.svg)
+![APK: 8.2MB](docs/images/badges/apk.svg)
 
 <img src="docs/images/home.jpg" alt="Samsung Home 홈 화면" width="92%">
 
@@ -65,6 +65,18 @@
 
 <img src="docs/images/light.jpg" alt="아침, 낮, 저녁, 밤 배경" width="80%">
 
+### 🏔️ 시간과 날씨를 따라가는 화면 보호기
+산 뒤로 시계가 걸린 호수 풍경입니다. 해 뜨는 시각과 지는 시각, 지금 날씨에 맞춰 **열 가지 장면**으로 바뀝니다.
+
+<img src="docs/images/lake-night.jpg" alt="밤의 호수 화면 보호기" width="80%">
+
+- 구름과 물안개가 흐르고, 물결이 일고, 별이 반짝이고, 눈과 비가 내립니다. 달은 **그날의 실제 모양**입니다.
+- 풍경은 사진이 아니라 [design/lake.html](design/lake.html)의 셰이더로 그린 것입니다. 미리 구워 두고, 스틱은 움직이는 부분만 그립니다.
+
+<img src="docs/images/lake-scenes.jpg" alt="새벽, 낮, 노을, 흐림, 눈, 비 장면" width="80%">
+
+<sub>스틱에서 장면을 하나씩 지정해 찍었습니다. 그래서 시계와 날씨 글자는 장면과 다릅니다.</sub>
+
 ### 👋 시간에 맞는 인사말과 날씨
 - 시간대 7개와 주말 문장이 있고, 같은 문장을 연달아 쓰지 않습니다. [greetings.json](app/src/main/assets/greetings.json)에서 이름과 문장을 바꿀 수 있습니다.
 - 날씨는 30분에 한 번만 새로 받고, 3시간이 넘은 값은 보여 주지 않습니다.
@@ -80,12 +92,15 @@
 | 메모리 | 약 50MB (원래 홈 약 263MB) |
 | 앱 줄과 메뉴 이동 | 끊김이 거의 없음 |
 | 모든 앱 여닫기 | 프레임의 약 7%가 늦음 |
+| 화면 보호기 | 초당 30장, 눈과 비 장면에서 각각 4초 동안 늦은 프레임 0 |
+| 화면 보호기 메모리 | 켜져 있을 때 약 60MB, 닫으면 0 |
 
 | 방법 | 효과 |
 |---|---|
 | 배경의 어두운 부분까지 **한 장으로 미리 구움** | 실시간 흐림 효과가 없음 |
 | 그림을 **GPU 메모리**에 바로 올림 | 애니메이션 중에 그림을 옮기지 않음 |
 | 앱 목록, 배경, 날씨를 **따로 읽음** | 느린 것이 화면을 붙잡지 않음 |
+| 화면 보호기를 **다른 프로세스**로 나눔 | 닫으면 그림이 메모리에 남지 않음 |
 | 모든 앱 화면을 **미리 채워 둠** | 여는 순간 기다리지 않음 |
 
 ---
@@ -99,15 +114,19 @@ flowchart LR
     W["🌤️ Open-Meteo<br/>30분마다"] --> K["Weather.kt"] --> M
     L["Logic.kt<br/>시간대 · 날씨 코드 · 앱 순서"] --> M["MainActivity.kt<br/>홈 화면 · 모든 앱"]
     M --> V["Views.kt<br/>시계 · 아이콘 · 메뉴 단추"]
+    K --> D["Lake.kt<br/>화면 보호기"]
+    L --> D
+    S["assets/lake<br/>구운 풍경 · 셰이더"] --> D
 ```
 
 | 파일 | 내용 |
 |---|---|
 | [`MainActivity.kt`](app/src/main/java/dev/home/samsungtv/MainActivity.kt) | 화면 배치, 배경, 앱 줄, 모든 앱 |
 | [`Views.kt`](app/src/main/java/dev/home/samsungtv/Views.kt) | 시계, 앱 아이콘, 메뉴 단추 |
+| [`Lake.kt`](app/src/main/java/dev/home/samsungtv/Lake.kt) | 화면 보호기 |
 | [`Weather.kt`](app/src/main/java/dev/home/samsungtv/Weather.kt) | 날씨 받기와 보관 |
-| [`Logic.kt`](app/src/main/java/dev/home/samsungtv/Logic.kt) | 인사말, 시간대, 날씨 코드, 앱 순서 (테스트 대상) |
-| [`design/`](design) | 배경을 그리는 셰이더 |
+| [`Logic.kt`](app/src/main/java/dev/home/samsungtv/Logic.kt) | 인사말, 시간대, 날씨 코드, 앱 순서, 화면 보호기 장면, 달 모양 (테스트 대상) |
+| [`design/`](design) | 배경과 호수 풍경을 그리는 셰이더 |
 
 ---
 
@@ -139,6 +158,16 @@ adb install -r app/build/outputs/apk/release/app-release.apk
 
 ```bash
 adb shell pm grant dev.home.samsungtv android.permission.ACCESS_COARSE_LOCATION
+```
+
+화면 보호기를 이 호수로 바꿉니다. 켜지는 시간과 잠드는 시간은 바뀌지 않습니다. 바꾸기 전에 첫 명령으로 원래 값을 적어 두면 되돌릴 수 있습니다.
+
+```bash
+adb shell settings get secure screensaver_components
+```
+
+```bash
+adb shell settings put secure screensaver_components dev.home.samsungtv/.LakeDream
 ```
 
 <details>

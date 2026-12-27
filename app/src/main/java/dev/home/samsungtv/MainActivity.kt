@@ -39,8 +39,6 @@ import android.widget.Toast
 import org.json.JSONArray
 import org.json.JSONObject
 import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import java.util.concurrent.Executors
 
 // shortcut: laid out in pixels for a 1920x1080 UI, which this stick uses; scale the root for other sizes.
@@ -441,8 +439,6 @@ class MainActivity : Activity() {
         const val SHELF_MAX = 9
         const val GRID_TOP = 190
         const val FACE = 192
-        val DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("M월 d일 EEEE", Locale.KOREAN)
-        val TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("h:mm")
 
         /** Entries that only repeat another app or a page of the settings. */
         val HIDDEN = setOf("com.mitv.dream.settings.MiDreamSettingsActivity", "com.mitv.tvhome.app.TvPlusTrampolineActivity",
