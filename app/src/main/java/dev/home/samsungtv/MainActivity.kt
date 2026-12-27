@@ -87,6 +87,7 @@ class MainActivity : Activity() {
             addAction(Intent.ACTION_PACKAGE_CHANGED); addDataScheme("package")
         })
         loadApps()
+        startForegroundService(Intent(this, RestService::class.java))
     }
 
     override fun onDestroy() {

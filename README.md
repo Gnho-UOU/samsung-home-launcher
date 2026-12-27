@@ -77,6 +77,13 @@
 
 <sub>스틱에서 장면을 하나씩 지정해 찍었습니다. 그래서 시계와 날씨 글자는 장면과 다릅니다.</sub>
 
+### 🔌 TV 전원을 따라 쉬는 스틱
+HDMI-CEC가 없는 TV에서는 리모컨의 전원 단추가 TV만 끄고 켭니다. 그래서 이 런처는 **HDMI의 복사 방지 연결(HDCP)** 이 끊기고 이어지는 것을 보고 TV가 꺼지고 켜진 것을 압니다.
+
+- TV를 끄면 약 10초 뒤 재생을 멈추고 검은 화면으로 쉽니다. 쉬는 동안 소리를 내는 앱이 있으면 다시 멈춥니다. TV를 켜면 홈 화면이 나옵니다.
+- 스틱이 실제로 잠드는 것은 아니어서, TV가 꺼져 있는 동안에도 전기를 조금 씁니다.
+- HDCP를 쓰지 않는 TV에서는 아무 일도 하지 않습니다.
+
 ### 👋 시간에 맞는 인사말과 날씨
 - 시간대 7개와 주말 문장이 있고, 같은 문장을 연달아 쓰지 않습니다. [greetings.json](app/src/main/assets/greetings.json)에서 이름과 문장을 바꿀 수 있습니다.
 - 날씨는 30분에 한 번만 새로 받고, 3시간이 넘은 값은 보여 주지 않습니다.
@@ -124,8 +131,9 @@ flowchart LR
 | [`MainActivity.kt`](app/src/main/java/dev/home/samsungtv/MainActivity.kt) | 화면 배치, 배경, 앱 줄, 모든 앱 |
 | [`Views.kt`](app/src/main/java/dev/home/samsungtv/Views.kt) | 시계, 앱 아이콘, 메뉴 단추 |
 | [`Lake.kt`](app/src/main/java/dev/home/samsungtv/Lake.kt) | 화면 보호기 |
+| [`Rest.kt`](app/src/main/java/dev/home/samsungtv/Rest.kt) | TV 전원 감지, 쉬는 동안의 검은 화면 |
 | [`Weather.kt`](app/src/main/java/dev/home/samsungtv/Weather.kt) | 날씨 받기와 보관 |
-| [`Logic.kt`](app/src/main/java/dev/home/samsungtv/Logic.kt) | 인사말, 시간대, 날씨 코드, 앱 순서, 화면 보호기 장면, 달 모양 (테스트 대상) |
+| [`Logic.kt`](app/src/main/java/dev/home/samsungtv/Logic.kt) | 인사말, 시간대, 날씨 코드, 앱 순서, 화면 보호기 장면, 달 모양, TV 전원 판단 (테스트 대상) |
 | [`design/`](design) | 배경과 호수 풍경을 그리는 셰이더 |
 
 ---
@@ -170,6 +178,22 @@ adb shell settings get secure screensaver_components
 adb shell settings put secure screensaver_components dev.home.samsungtv/.LakeDream
 ```
 
+TV가 꺼졌을 때 다른 앱 위에 검은 화면을 띄우려면 이 권한이 필요합니다.
+
+```bash
+adb shell cmd appops set dev.home.samsungtv SYSTEM_ALERT_WINDOW allow
+```
+
+스틱이 스스로 잠들면 전원 단추로 깨울 수 없으므로, 자동 잠자기를 끕니다. 첫 명령으로 원래 값을 적어 두면 되돌릴 수 있습니다.
+
+```bash
+adb shell settings get secure sleep_timeout
+```
+
+```bash
+adb shell settings put secure sleep_timeout -1
+```
+
 <details>
 <summary><b>기본 홈으로 바꾸기와 되돌리기</b></summary>
 
@@ -204,7 +228,7 @@ adb shell cmd package set-home-activity com.google.android.tvlauncher/.MainActiv
 ## 🔒 개인정보
 
 - 인터넷은 **날씨에만** 씁니다. 위치는 **약 10km 단위로 줄여** Open-Meteo에만 보냅니다.
-- 권한은 인터넷, 연결 상태, 대략적인 위치뿐입니다. 사용 기록을 모으거나 보내지 않습니다.
+- 권한은 인터넷, 연결 상태, 대략적인 위치, 그리고 TV 전원을 따라 쉬는 데 필요한 세 가지(백그라운드 실행, 화면 켜기, 다른 앱 위에 표시)뿐입니다. 사용 기록을 모으거나 보내지 않습니다.
 
 **아직 확인하지 않은 것**: 스틱에서 본 아침·낮·저녁 배경.
 

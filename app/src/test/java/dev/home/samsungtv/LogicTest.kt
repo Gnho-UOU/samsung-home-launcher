@@ -48,4 +48,12 @@ class LogicTest {
         val order = appOrder<String>(listOf("yt", "nf"), { it }, { it })
         assertEquals(listOf("yt", "nf", "alpha", "Beta"), listOf("Beta", "nf", "alpha", "yt").sortedWith(order))
     }
+
+    @Test fun tvPower() {
+        val none = Int.MAX_VALUE
+        fun changes(vararg levels: Int) = TvPower().let { tv -> levels.map { tv.read(it) }.withIndex().filter { it.value != null }.map { it.index to it.value } }
+        assertEquals(listOf(0 to false, 4 to true, 9 to false), changes(2, 2, 1, 1, 1, 1, 1, none, 1, 2)) // as recorded on the stick
+        assertEquals(listOf(0 to false), changes(2, 1, none, 2, 1, 0, 1, 2)) // short drops do not count
+        assertEquals(emptyList<Any>(), changes(1, 1, 1, 1, 0)) // never protected
+    }
 }
